@@ -1,0 +1,19 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('news')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+<Layout title="News">
+  <h1>News</h1>
+  <ul>
+    {posts.map((post) => (
+      <li>
+        <a href={`/news/${post.slug}`}>{post.data.title}</a>
+        <p>{post.data.summary}</p>
+      </li>
+    ))}
+  </ul>
+</Layout>

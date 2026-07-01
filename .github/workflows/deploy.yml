@@ -1,0 +1,45 @@
+name: Deploy
+
+# Deploy-Strategie: direkt Git. Der Webroot auf dem Server IST ein
+# Git-Checkout dieses Repos. Die Action verbindet sich per SSH und
+# führt dort "git pull" + Build direkt aus – kein rsync/scp nötig,
+# der Server zieht sich exakt den Stand von "main".
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH-Key einrichten
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Git pull + Build direkt auf dem Server
+        run: |
+          ssh -i ~/.ssh/deploy_key ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} '
+            set -e
+            cd ${{ secrets.DEPLOY_PATH }}
+            git fetch origin main
+            git reset --hard origin/main
+            npm ci
+            npm run build
+          '
+
+# Benötigte Secrets im GitHub-Repo (Settings -> Secrets and variables -> Actions):
+#   DEPLOY_SSH_KEY  = privater SSH-Key des Deploy-Users (nur für den Deploy-Zweck)
+#   DEPLOY_HOST     = Server-IP oder Hostname
+#   DEPLOY_USER     = z.B. deploy
+#   DEPLOY_PATH     = z.B. /var/www/website  (dort liegt der Git-Checkout,
+#                      der Webserver zeigt auf .../website/dist)
+#
+# Voraussetzung auf dem Server: einmalig "git clone" des Repos nach
+# DEPLOY_PATH, Node.js installiert, Deploy-User hat Schreibrechte.
+#
+# Rollback: lokal "git revert" bzw. auf einen älteren Commit zurück und
+# erneut pushen – der nächste Durchlauf zieht automatisch den alten Stand.

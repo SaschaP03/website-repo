@@ -1,0 +1,28 @@
+# Beispiel-Config für die Hauptseite (statisches Astro-Build-Ergebnis)
+server {
+    listen 80;
+    server_name eureseite.de www.eureseite.de;
+
+    root /var/www/website/dist;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ $uri.html =404;
+    }
+}
+
+# Beispiel-Config für den OAuth-Proxy (Decap-CMS-Login)
+server {
+    listen 80;
+    server_name oauth.eureseite.de;
+
+    location / {
+        proxy_pass http://localhost:8123;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+
+# Nach dem Einrichten: SSL für beide Server-Blöcke per
+#   certbot --nginx -d eureseite.de -d www.eureseite.de -d oauth.eureseite.de
+# aktivieren (erzeugt automatisch die HTTPS-Redirects).

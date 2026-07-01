@@ -1,0 +1,22 @@
+backend:
+  name: github
+  repo: DEIN-GITHUB-USER/website-repo   # TODO: anpassen
+  branch: main
+  base_url: https://oauth.eureseite.de  # TODO: URL des eigenen OAuth-Proxys
+  auth_endpoint: auth
+
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+collections:
+  - name: "news"
+    label: "News"
+    folder: "src/content/news"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Titel", name: "title", widget: "string" }
+      - { label: "Datum", name: "date", widget: "datetime" }
+      - { label: "Bild", name: "image", widget: "image", required: false }
+      - { label: "Zusammenfassung", name: "summary", widget: "text", required: false }
+      - { label: "Inhalt", name: "body", widget: "markdown" }
